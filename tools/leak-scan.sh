@@ -2,7 +2,8 @@
 # Refuses to publish anything that looks private. Scans tracked files and the whole
 # git history for:
 #   - addresses outside the documentation ranges (IPv4 and MAC),
-#   - e-mail addresses outside example domains and GitHub no-reply addresses,
+#   - e-mail addresses outside example domains and GitHub's own addresses (no-reply, and the
+#     support@ sign-off Dependabot adds),
 #   - private key material,
 #   - every pattern in your own list (one per line, case-insensitive), kept OUTSIDE the
 #     repository: $NOC_LEAK_PATTERNS or ~/.config/nas-on-click/forbidden-patterns.txt
@@ -23,7 +24,8 @@ macs="$(content | perl -ne 'while (/(?<![0-9A-Fa-f:])(?:[0-9A-Fa-f]{1,2}:){5}[0-
 [ -n "$macs" ] && report "MAC addresses outside the documentation range: $(echo "$macs" | tr '\n' ' ')"
 
 mails="$(content | perl -ne 'print lc($&), "\n" while /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g' | sort -u \
-  | grep -Ev '@(([a-z0-9-]+\.)*example\.(com|org|net)|users\.noreply\.github\.com)$')"
+  | grep -Ev '@(([a-z0-9-]+\.)*example\.(com|org|net)|users\.noreply\.github\.com)$' \
+  | grep -Ev '^(noreply|support)@github\.com$')"
 [ -n "$mails" ] && report "e-mail addresses: $(echo "$mails" | tr '\n' ' ')"
 
 content | grep -q -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' && report "private key material"
