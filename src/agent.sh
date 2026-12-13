@@ -140,7 +140,7 @@ handle_requests() {
   list="$(ls -1 "$REQ" 2>/dev/null)"
   [ -n "$list" ] || return 0
   if [ ! -f "$D/user" ] || [ ! -f "$D/shares" ]; then
-    rm -f "$REQ"/* 2>/dev/null; warn "$L_SETUP_INCOMPLETE"; return 0
+    rm -f "${REQ:?}"/* 2>/dev/null; warn "$L_SETUP_INCOMPLETE"; return 0
   fi
 
   if ! host="$(noc_pick_host)"; then
@@ -149,7 +149,7 @@ handle_requests() {
       for _ in 1 2 3 4 5 6 7 8 9 10; do noc_warp_connected && break; sleep 2; done
     fi
     if ! host="$(noc_pick_host)"; then
-      rm -f "$REQ"/* 2>/dev/null
+      rm -f "${REQ:?}"/* 2>/dev/null
       noc_log "request: NAS unreachable (not in the office, no tunnel)"
       if ! noc_has_remote; then warn "$L_UNREACHABLE_OFFICE"
       elif ! noc_uses_warp; then warn "$L_UNREACHABLE_VPN"
@@ -162,7 +162,7 @@ handle_requests() {
 
   U="$(cat "$D/user")"
   if ! noc_password "$U" >/dev/null; then
-    rm -f "$REQ"/* 2>/dev/null; noc_log "password missing from the Keychain"; warn "$L_NO_PASSWORD"; return 0
+    rm -f "${REQ:?}"/* 2>/dev/null; noc_log "password missing from the Keychain"; warn "$L_NO_PASSWORD"; return 0
   fi
 
   while IFS= read -r s; do
@@ -181,7 +181,7 @@ handle_requests() {
       started=$(date +%s)
       mount_share "$host" "$s"
       case $? in
-        2) rm -f "$REQ"/* 2>/dev/null; break ;;
+        2) rm -f "${REQ:?}"/* 2>/dev/null; break ;;
       esac
       found="$(noc_mount_of "$s")"; [ -n "$found" ] && mp="${found#*$'\t'}" || mp=""
       # The lid was closed while mounting: do not leave the mount open or pop a window.

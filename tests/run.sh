@@ -113,7 +113,7 @@ SERVER="$WORK/server"
 # A fake package whose installer only leaves a marker.
 mkdir -p "$WORK/pkgsrc"; printf '#!/bin/bash\ntouch "%s/installed"\n' "$WORK" > "$WORK/pkgsrc/install.sh"
 publish() { # version
-  mkdir -p "$SERVER"; rm -f "$SERVER"/*
+  mkdir -p "$SERVER"; rm -f "${SERVER:?}"/*
   tar -czf "$SERVER/nas-on-click-$1.tar.gz" -C "$WORK/pkgsrc" .
   manifest nas-on-click "$1" "nas-on-click-$1.tar.gz" "$(shasum -a 256 "$SERVER/nas-on-click-$1.tar.gz" | awk '{print $1}')" "$(stat -f %z "$SERVER/nas-on-click-$1.tar.gz")"
   cp "$WORK/m.json" "$SERVER/manifest.json"; cp "$WORK/m.sig" "$SERVER/manifest.sig"

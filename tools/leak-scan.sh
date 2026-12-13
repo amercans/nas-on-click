@@ -28,7 +28,7 @@ mails="$(content | perl -ne 'print lc($&), "\n" while /[A-Za-z0-9._%+-]+@[A-Za-z
   | grep -Ev '^(noreply|support)@github\.com$')"
 [ -n "$mails" ] && report "e-mail addresses: $(echo "$mails" | tr '\n' ' ')"
 
-content | grep -q -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' && report "private key material"
+grep -q -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' <<<"$(content)" && report "private key material"
 
 if [ -f "$LIST" ]; then
   # grep -i does not fold the Turkish capital İ to i: map it first, so a word written with İ still
